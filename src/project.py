@@ -37,23 +37,28 @@ class RandomVideoPlayer:
         if self.cap:
             self.cap.release()
 
-class DrinkColor:
-    from PIL import Image
-    def colors(red, yellow, blue, orange, purple, green):
-        red = Image('RGBA', color=(235, 42, 12))
-        yellow = Image('RGBA', color=(250,231,30))
-        blue = Image('RGBA', color=(30,141,250))
-        orange = Image('RGBA', color=(252,177,20))
-        purple = Image('RGBA', color=(145,30,247))
-        green = Image('RGBA', color=(139,235,49))
 
-    def color_pick(self):
-        with Image.open('') as img:
-            drink_img = img
-            first_drink_img = Image.new(self.colors)
-            second_drink_img = Image.new(self.colors)
+class LiquidStream:
+    def __init__(self, x, y, width, color, speed=6):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = 0
+        self.color = color
+        self.speed = speed
 
-            first_out_img = Image.blend(drink_img, first_drink_img)
+    def update(self, max_height):
+        if self.height < max_height:
+            self.height += self.speed
+            self.height = min(self.height, max_height)
+        return self.height >= max_height
+
+    def draw(self, surface):
+        if self.height <= 0:
+            return
+        liquid = pygame.Surface((self.width, int(self.height)), pygame.SRCALPHA)
+        liquid.fill(self.color)
+        surface.blit(liquid, (self.x, self.y))
         
 
 
@@ -67,19 +72,50 @@ def main():
     files = ["sun.mp4", "rain.mp4", "snow.mp4"]
     paths = [os.path.join(video_dir, f) for f in files]
 
-    video = RandomVideoPlayer(paths, size=(window_size))
+    video = RandomVideoPlayer(paths, size=window_size)
 
     interface = pygame.image.load("interface/interface.PNG").convert_alpha()
     interface = pygame.transform.smoothscale(interface, window_size)
     interface_rect = interface.get_rect()
     interface_rect.topleft = (0,0)
 
+    button_rects = [
+        pygame.Rect(130,150,70,70),
+        pygame.Rect(240,150,70,70),
+        pygame.Rect(380,150,70,70),
+        pygame.Rect(490,150,70,70),
+    ]
+    button_colors = [
+        (235,90,70),
+        (244,210,89),
+        (88,155,239),
+        (255,253,241),
+    ]
+
+    liquids = []
+
+    outlet_x = 330
+    outlet_y = 346
+
 
     running = True
     while running:
-        for q in pygame.event.get():
-            if q.type == pygame.QUIT:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 running = False
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                mx, my = event.pos
+                for i, rect in enumerate(button_rects):
+                    if rect.collidepoint(mx, my):
+                        liquids.append(LiquidStream(
+                            x=outlet_x - 15,
+                            y=outlet_y,
+                            width=30,
+                            color=button_colors[i],
+                            speed=6
+                        ))
+                        break
 
         surf = video.get_frame()
         if surf:
@@ -87,6 +123,12 @@ def main():
 
         screen.blit(interface, interface_rect)
 
+        max_h = window_size[1]
+        for liq in liquids[:]:
+            finished = liq.update(max_h - liq.y)
+            liq.draw(screen)
+            if finished:
+                liquids.remove(liq) 
         
         pygame.display.flip()
         clock.tick(30)
