@@ -74,10 +74,24 @@ def main():
 
     video = RandomVideoPlayer(paths, size=window_size)
 
+
     interface = pygame.image.load("interface/interface.PNG").convert_alpha()
     interface = pygame.transform.smoothscale(interface, window_size)
     interface_rect = interface.get_rect()
     interface_rect.topleft = (0,0)
+
+
+    liquid = pygame.image.load("drink/liquid.PNG").convert_alpha()
+    liquid = pygame.transform.smoothscale(liquid, window_size)
+    liquid_rect = liquid.get_rect()
+    liquid_rect.topleft = (0,0)
+
+    cup = pygame.image.load("drink/cup.PNG").convert_alpha()
+    cup = pygame.transform.smoothscale(cup, window_size)
+    cup_rect = cup.get_rect()
+    cup_rect.topleft = (0,0)
+    
+
 
     button_rects = [
         pygame.Rect(130,150,70,70),
@@ -96,6 +110,7 @@ def main():
 
     outlet_x = 330
     outlet_y = 346
+    liquid_end_y = 523
 
 
     running = True
@@ -123,13 +138,16 @@ def main():
 
         screen.blit(interface, interface_rect)
 
-        max_h = window_size[1]
         for liq in liquids[:]:
-            finished = liq.update(max_h - liq.y)
+            max_height = liquid_end_y - liq.y
+            finished = liq.update(max_height)
             liq.draw(screen)
             if finished:
                 liquids.remove(liq) 
-        
+
+        screen.blit(liquid, liquid_rect)
+        screen.blit(cup, cup_rect)
+
         pygame.display.flip()
         clock.tick(30)
 
