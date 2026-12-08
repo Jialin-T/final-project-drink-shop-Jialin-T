@@ -132,6 +132,21 @@ def main():
         rect = img.get_rect()
         unlock_drink_imgs.append((img, rect))
 
+    unlock_visible = [True] * len(unlock_drink_imgs)
+
+    COMBO_TO_UNLOCK = {
+        frozenset([LiquidColor.RED, LiquidColor.RED]): 0,
+        frozenset([LiquidColor.RED, LiquidColor.YELLOW]): 1,
+        frozenset([LiquidColor.RED, LiquidColor.BLUE]): 2,
+        frozenset([LiquidColor.RED, LiquidColor.WHITE]): 3,
+        frozenset([LiquidColor.YELLOW, LiquidColor.YELLOW]): 4,
+        frozenset([LiquidColor.YELLOW, LiquidColor.BLUE]): 5,
+        frozenset([LiquidColor.YELLOW, LiquidColor.WHITE]): 6,
+        frozenset([LiquidColor.BLUE, LiquidColor.BLUE]): 7,
+        frozenset([LiquidColor.BLUE, LiquidColor.WHITE]): 8,
+        frozenset([LiquidColor.WHITE, LiquidColor.WHITE]): 9,
+    }
+
 
     button_rects = [
         pygame.Rect(130,150,70,70),
@@ -185,7 +200,12 @@ def main():
                                 current_liquid = tint_white_surface(liquid, target)
                                 reset_timer = pygame.time.get_ticks() + RESET_DELAY
 
+                                unlock_idx = COMBO_TO_UNLOCK.get(key)
+                                if unlock_idx is not None and 0 <= unlock_idx < len(unlock_visible):
+                                    unlock_visible[unlock_idx] = False
+
                         break
+
         if reset_timer and pygame.time.get_ticks() >= reset_timer:
             current_liquid = liquid
             selected_colors.clear()
@@ -207,8 +227,9 @@ def main():
 
         screen.blit(current_liquid, liquid_rect)
         screen.blit(cup, cup_rect)
-        for img, rect in unlock_drink_imgs:
-            screen.blit(img, rect)
+        for i, (img, rect) in enumerate(unlock_drink_imgs):
+            if unlock_visible[i]:
+                screen.blit(img, rect)
 
         pygame.display.flip()
         clock.tick(30)
