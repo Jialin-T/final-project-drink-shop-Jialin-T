@@ -90,7 +90,20 @@ def main():
     cup = pygame.transform.smoothscale(cup, window_size)
     cup_rect = cup.get_rect()
     cup_rect.topleft = (0,0)
-    
+
+
+    unlock_drink_files = [
+        "unlock_drinks/1.png","unlock_drinks/2.png","unlock_drinks/3.png",
+        "unlock_drinks/4.png","unlock_drinks/5.png","unlock_drinks/6.png",
+        "unlock_drinks/7.png","unlock_drinks/8.png","unlock_drinks/9.png",
+        "unlock_drinks/10.png",
+    ]
+    unlock_drink_imgs = []
+    for f in unlock_drink_files:
+        img = pygame.image.load(f).convert_alpha()
+        img = pygame.transform.smoothscale(img, window_size)
+        rect = img.get_rect()
+        unlock_drink_imgs.append((img, rect))
 
 
     button_rects = [
@@ -147,6 +160,8 @@ def main():
 
         screen.blit(liquid, liquid_rect)
         screen.blit(cup, cup_rect)
+        for img, rect in unlock_drink_imgs:
+            screen.blit(img, rect)
 
         pygame.display.flip()
         clock.tick(30)
