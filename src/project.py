@@ -5,6 +5,31 @@ import os
 from PIL import Image
 
 
+class LiquidColor:
+    RED = (235,90,70)
+    YELLOW = (244,210,89)
+    BLUE = (88,155,239)
+    WHITE = (255,253,241)
+
+    COMBO_MAP = {
+        frozenset([RED, RED]): (235,90,70),
+        frozenset([YELLOW, YELLOW]): (244,210,89),
+        frozenset([BLUE, BLUE]): (88,155,239),
+        frozenset([WHITE, WHITE]): (255,253,241),
+        frozenset([RED, YELLOW]): (255,141,24),
+        frozenset([RED, BLUE]): (151,99,217),
+        frozenset([RED, WHITE]): (255,181,170),
+        frozenset([YELLOW, BLUE]): (195,200,68),
+        frozenset([YELLOW, WHITE]): (255,241,172),
+        frozenset([BLUE, WHITE]): (187,213,241),
+    }
+
+def tint_white_surface(surface, color):
+    tinted = surface.copy()
+    tinted.fill(color + (255,), special_flags=pygame.BLEND_RGBA_MULT)
+    return tinted
+
+
 class RandomVideoPlayer:
     def __init__(self, paths, size=(1280, 720)):
         self.path = list(paths)
@@ -59,7 +84,7 @@ class LiquidStream:
         liquid = pygame.Surface((self.width, int(self.height)), pygame.SRCALPHA)
         liquid.fill(self.color)
         surface.blit(liquid, (self.x, self.y))
-        
+
 
 
 def main():
@@ -68,10 +93,10 @@ def main():
     screen = pygame.display.set_mode(window_size)
     clock = pygame.time.Clock()
 
+
     video_dir = "background_videos"
     files = ["sun.mp4", "rain.mp4", "snow.mp4"]
     paths = [os.path.join(video_dir, f) for f in files]
-
     video = RandomVideoPlayer(paths, size=window_size)
 
 
@@ -85,6 +110,8 @@ def main():
     liquid = pygame.transform.smoothscale(liquid, window_size)
     liquid_rect = liquid.get_rect()
     liquid_rect.topleft = (0,0)
+
+    current_liquid = liquid
 
     cup = pygame.image.load("drink/cup.PNG").convert_alpha()
     cup = pygame.transform.smoothscale(cup, window_size)
@@ -120,10 +147,13 @@ def main():
     ]
 
     liquids = []
-
     outlet_x = 330
     outlet_y = 346
     liquid_end_y = 523
+
+    selected_colors = []
+    reset_timer = 0
+    RESET_DELAY = 2000
 
 
     running = True
@@ -143,7 +173,24 @@ def main():
                             color=button_colors[i],
                             speed=6
                         ))
+
+                        selected_colors.append(button_colors[i])
+                        if len(selected_colors) > 2:
+                            selected_colors = selected_colors[-2:]
+
+                        if len(selected_colors) == 2:
+                            key = frozenset(selected_colors)
+                            target = LiquidColor.COMBO_MAP.get(key)
+                            if target:
+                                current_liquid = tint_white_surface(liquid, target)
+                                reset_timer = pygame.time.get_ticks() + RESET_DELAY
+
                         break
+        if reset_timer and pygame.time.get_ticks() >= reset_timer:
+            current_liquid = liquid
+            selected_colors.clear()
+            reset_timer = 0
+
 
         surf = video.get_frame()
         if surf:
@@ -158,7 +205,7 @@ def main():
             if finished:
                 liquids.remove(liq) 
 
-        screen.blit(liquid, liquid_rect)
+        screen.blit(current_liquid, liquid_rect)
         screen.blit(cup, cup_rect)
         for img, rect in unlock_drink_imgs:
             screen.blit(img, rect)
