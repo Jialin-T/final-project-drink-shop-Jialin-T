@@ -247,7 +247,7 @@ def main():
 
         coin_text = font.render(f"${coin.coins}", True, (60,59,56))
         coin_rect = coin_text.get_rect()
-        coin_rect.topright = (window_size[0] - 60, 25)
+        coin_rect.topright = (window_size[0] - 100, 28)
         screen.blit(coin_text, coin_rect)
 
         pygame.display.flip()
