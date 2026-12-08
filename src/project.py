@@ -85,6 +85,15 @@ class LiquidStream:
         liquid.fill(self.color)
         surface.blit(liquid, (self.x, self.y))
 
+class CoinAdd:
+    def __init__(self, price=15):
+        self.coins = 0
+        self.price = price
+        self.crafted = set()
+
+    def craft(self):
+        self.coins += self.price
+
 
 
 def main():
@@ -170,6 +179,9 @@ def main():
     reset_timer = 0
     RESET_DELAY = 2000
 
+    coin = CoinAdd(price=15)
+    font = pygame.font.SysFont("arial", 40, bold=True)
+
 
     running = True
     while running:
@@ -199,6 +211,8 @@ def main():
                             if target:
                                 current_liquid = tint_white_surface(liquid, target)
                                 reset_timer = pygame.time.get_ticks() + RESET_DELAY
+
+                                coin.craft()
 
                                 unlock_idx = COMBO_TO_UNLOCK.get(key)
                                 if unlock_idx is not None and 0 <= unlock_idx < len(unlock_visible):
@@ -230,6 +244,11 @@ def main():
         for i, (img, rect) in enumerate(unlock_drink_imgs):
             if unlock_visible[i]:
                 screen.blit(img, rect)
+
+        coin_text = font.render(f"${coin.coins}", True, (60,59,56))
+        coin_rect = coin_text.get_rect()
+        coin_rect.topright = (window_size[0] - 60, 25)
+        screen.blit(coin_text, coin_rect)
 
         pygame.display.flip()
         clock.tick(30)
