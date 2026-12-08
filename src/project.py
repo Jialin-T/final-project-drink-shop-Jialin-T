@@ -2,8 +2,6 @@ import random
 import cv2
 import pygame
 import os
-from PIL import Image
-
 
 class LiquidColor:
     RED = (235,90,70)
